@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Spam Email Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="hero">
+            <div class="logo">✉</div>
+            <p class="eyebrow">MACHINE LEARNING PROJECT</p>
+            <h1>AI Spam Email Detector</h1>
+            <p class="subtitle">Check an email message and see whether it looks like spam or a genuine email.</p>
+        </header>
+
+        <section class="panel">
+            <h2>Analyze an email</h2>
+            <form method="POST">
+                <label for="email_text">Paste your email message</label>
+                <textarea id="email_text" name="email_text" rows="7"
+                    maxlength="10000" placeholder="Paste the email subject and message here...">{{ email_text }}</textarea>
+                <button type="submit">Check email <span>→</span></button>
+            </form>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="notice {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            {% if result %}
+                <div class="result {{ 'spam' if result == 'spam' else 'ham' }}">
+                    <div>
+                        <p class="result-label">PREDICTION</p>
+                        <h3>{{ 'Spam email detected' if result == 'spam' else 'Likely a genuine email' }}</h3>
+                        <p>Estimated spam probability: <strong>{{ "%.2f"|format(probability) }}%</strong></p>
+                    </div>
+                    <div class="result-icon">{{ '!' if result == 'spam' else '✓' }}</div>
+                </div>
+                <p class="disclaimer">This is a machine-learning estimate, not a guarantee. Check suspicious links and sender details carefully.</p>
+            {% endif %}
+        </section>
+
+        <section class="panel history">
+            <div class="history-heading">
+                <div>
+                    <p class="eyebrow">MYSQL DATABASE</p>
+                    <h2>Recent detection history</h2>
+                </div>
+                <span class="count">{{ history|length }} records</span>
+            </div>
+            {% if history %}
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Email message</th><th>Result</th><th>Spam probability</th><th>Date</th></tr></thead>
+                        <tbody>
+                        {% for item in history %}
+                            <tr>
+                                <td class="message-cell">{{ item.email_text }}</td>
+                                <td><span class="tag {{ item.prediction }}">{{ item.prediction|upper }}</span></td>
+                                <td>{{ "%.2f"|format(item.spam_probability|float) }}%</td>
+                                <td>{{ item.created_at.strftime("%d %b %Y %H:%M") if item.created_at else "" }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty">No predictions saved yet. Your results will appear here.</p>
+            {% endif %}
+        </section>
+
+        <footer>Built with Python · Flask · Scikit-learn · MySQL</footer>
+    </main>
+</body>
+</html>
